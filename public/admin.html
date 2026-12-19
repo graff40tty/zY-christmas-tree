@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圣诞树管理</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:#0b1026;color:#f7ead2;padding:20px 16px 60px}
+  .wrap{max-width:860px;margin:0 auto}
+  h1{color:#ffd98a;font-size:22px;letter-spacing:1px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;align-items:center}
+  input{flex:1;min-width:200px;padding:12px 14px;border-radius:12px;font-size:16px;
+    border:1.5px solid rgba(247,234,210,.3);background:rgba(255,255,255,.06);color:#f7ead2;outline:none}
+  button{appearance:none;border:none;cursor:pointer;border-radius:999px;padding:11px 22px;
+    font-size:15px;font-weight:700;background:linear-gradient(180deg,#f3d48b,#dfae4e);color:#3a2a08}
+  button.ghost{background:transparent;border:1px solid rgba(247,234,210,.4);color:#f7ead2;font-weight:400}
+  button.danger{background:#c42b37;color:#fff;padding:7px 16px;font-size:13.5px}
+  .stats{color:#cfd6ee;font-size:14px}
+  .tabs{display:flex;gap:8px;margin:4px 0 16px}
+  .tab{background:rgba(255,255,255,.07);color:#b9c1de;font-weight:400}
+  .tab.active{background:linear-gradient(180deg,#f3d48b,#dfae4e);color:#3a2a08;font-weight:700}
+  .card{background:rgba(255,255,255,.05);border:1px solid rgba(232,196,118,.25);
+    border-radius:16px;padding:14px 16px;margin-bottom:12px}
+  .card .meta{font-size:12.5px;color:#9aa3c0;margin-bottom:6px}
+  .card .text{font-size:16px;line-height:1.7;word-break:break-word;white-space:pre-wrap}
+  .card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
+  .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;margin-right:6px}
+  .tag.score{background:rgba(227,179,78,.3);color:#ffd98a}
+  .tag.anon{background:rgba(255,255,255,.12);color:#cfd6ee}
+  .tag.sys{background:rgba(227,179,78,.3);color:#ffd98a}
+  #msg{color:#ff9aa5;min-height:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎄 圣诞树管理</h1>
+  <p class="stats">输入管理口令后可查看装饰和信箱里的信（只有你能看到信的内容）、删除、导出清单。口令只存在本页会话里。</p>
+  <div class="bar">
+    <input id="token" type="password" placeholder="管理口令" autocomplete="off">
+    <button id="loginBtn" type="button">查看</button>
+  </div>
+  <div class="bar" id="tools" style="display:none">
+    <span class="stats" id="stats"></span>
+    <button class="ghost" id="refreshBtn" type="button">刷新</button>
+    <button class="ghost" id="exportJson" type="button">导出 JSON</button>
+    <button class="ghost" id="exportCsv" type="button">导出 CSV</button>
+    <button class="ghost" id="logoutBtn" type="button">退出</button>
+  </div>
+  <div class="tabs" id="tabs" style="display:none">
+    <button class="tab active" id="tabOrnaments" type="button">🎄 装饰</button>
+    <button class="tab" id="tabLetters" type="button">📮 信件</button>
+  </div>
+  <p id="msg"></p>
+  <div id="list"></div>
+</div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

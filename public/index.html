@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>zY的圣诞树</title>
+<meta name="description" content="答对关于树主人的问题，把装饰挂上圣诞树；想说的话，寄进树旁的信箱。">
+<meta name="theme-color" content="#0b1026">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/style.css?v=20261219c">
+</head>
+<body>
+<canvas id="scene" aria-label="3D圣诞树，可以拖动旋转"></canvas>
+
+<!-- entry overlay (also unlocks audio) -->
+<div id="entry" class="overlay">
+  <div class="entry-card">
+    <div class="entry-tree" aria-hidden="true">🎄</div>
+    <h1>zY的圣诞树</h1>
+    <p>先答 10 道关于树主人的问题，答对 5 道以上<br>就能挂装饰，分数越高挂得越高。<br>想对他说的话，寄进树旁的红色信箱 📮</p>
+    <button id="enterBtn" class="primary-btn" type="button">点一下进入雪夜</button>
+    <p class="entry-note">建议开声音，雪夜有 BGM · 这棵树还藏了几个彩蛋</p>
+  </div>
+</div>
+
+<!-- top bar -->
+<header id="topbar" class="hidden-until-enter">
+  <div class="title-block">
+    <h1>zY的圣诞树</h1>
+    <div id="countdown" class="countdown">…</div>
+  </div>
+  <div class="top-actions">
+    <button id="musicBtn" class="icon-btn" type="button" aria-label="音乐开关" title="音乐开关">🎵</button>
+    <button id="trackBtn" class="icon-btn wide" type="button" aria-label="切换BGM" title="切换BGM">雪夜柔光</button>
+  </div>
+</header>
+
+<div id="statusbar" class="hidden-until-enter">
+  <span id="ornamentCount">已有 0 个装饰</span>
+  <span class="dot">·</span>
+  <span id="letterCount">信箱里已有 0 封信</span>
+  <span class="dot">·</span>
+  <span id="eggCounter" title="彩蛋">彩蛋 0/10</span>
+</div>
+
+<div id="hint" class="hidden-until-enter">拖动旋转 · 点挂饰看署名 · 点信箱写信 · 点「进小屋」看信</div>
+
+<div id="actionBar" class="hidden-until-enter">
+  <button id="letterBtn" class="ghost-btn floating-btn" type="button">📮 写信</button>
+  <button id="cabinBtn" class="ghost-btn floating-btn" type="button">🏠 进小屋</button>
+  <button id="decorateBtn" class="primary-btn floating-btn" type="button">✦ 我也要装饰</button>
+</div>
+
+<!-- mascot -->
+<button id="mascot" class="hidden-until-enter" type="button" aria-label="黄色小人">
+  <span class="mascot-hat" aria-hidden="true"></span>
+  <span class="mascot-face" aria-hidden="true"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i><i class="cheek l"></i><i class="cheek r"></i></span>
+</button>
+<div id="mascotBubble" class="bubble hidden" role="status"></div>
+
+<!-- quiz panel -->
+<section id="quizPanel" class="sheet hidden" aria-label="答题">
+  <div class="sheet-head">
+    <h2 id="quizTitle">关于树主人的小测验</h2>
+    <button class="close-btn" data-close="quizPanel" type="button" aria-label="关闭">×</button>
+  </div>
+  <div id="quizBody">
+    <div class="quiz-progress"><div id="quizProgressBar"></div></div>
+    <p id="quizProgressText" class="quiz-progress-text">第 1 / 10 题</p>
+    <p id="quizQuestion" class="quiz-question"></p>
+    <div id="quizOptions" class="quiz-options"></div>
+    <p class="privacy-note">答对 5 道以上才能挂装饰，分数越高挂得越高，满分可以挂到树顶星星旁边 ⭐</p>
+  </div>
+  <div id="quizResult" class="hidden">
+    <div class="quiz-score" id="quizScore"></div>
+    <p id="quizResultText" class="quiz-result-text"></p>
+    <div class="sheet-actions">
+      <button id="quizRetryBtn" class="ghost-btn" type="button">再答一次</button>
+      <button id="quizGoBtn" class="primary-btn hidden" type="button">去装饰圣诞树</button>
+    </div>
+  </div>
+  <p id="quizError" class="form-error hidden" role="alert"></p>
+</section>
+
+<!-- decorate panel -->
+<section id="decoratePanel" class="sheet hidden" aria-label="选择装饰">
+  <div class="sheet-head">
+    <h2>选一个装饰</h2>
+    <button class="close-btn" data-close="decoratePanel" type="button" aria-label="关闭">×</button>
+  </div>
+  <p id="tierLine" class="tier-line"></p>
+  <div id="ornamentTypes" class="chip-row" role="radiogroup" aria-label="装饰类型"></div>
+  <div id="ornamentColors" class="chip-row" role="radiogroup" aria-label="装饰颜色"></div>
+  <p id="placeHint" class="place-hint">选好后，点一下树上想挂的位置</p>
+  <div class="sheet-actions">
+    <button id="cancelPlaceBtn" class="ghost-btn" type="button">取消</button>
+    <button id="confirmPlaceBtn" class="primary-btn" type="button" disabled>就挂这里</button>
+  </div>
+</section>
+
+<!-- attribution panel -->
+<section id="signPanel" class="sheet hidden" aria-label="署名">
+  <div class="sheet-head">
+    <h2>这个装饰是谁挂的？</h2>
+    <button class="close-btn" data-close="signPanel" type="button" aria-label="关闭">×</button>
+  </div>
+  <div class="toggle-row">
+    <span class="toggle-label">署名</span>
+    <div class="segmented" id="identitySeg" role="radiogroup" aria-label="署名方式">
+      <button type="button" data-val="anonymous" class="seg active">匿名</button>
+      <button type="button" data-val="realname" class="seg">实名</button>
+    </div>
+  </div>
+  <label class="field hidden" id="nameField">
+    <span>你的名字</span>
+    <input id="nameInput" type="text" maxlength="20" placeholder="填名字，挂饰卡上会显示">
+  </label>
+  <p class="privacy-note">点你的挂饰能看到署名和答题分数。想对树主人说的话，挂完去树旁的红色信箱写信，只有他能看到。</p>
+  <div class="sheet-actions">
+    <button id="backPlaceBtn" class="ghost-btn" type="button">返回调整位置</button>
+    <button id="submitBtn" class="primary-btn" type="button">挂上圣诞树</button>
+  </div>
+  <p id="formError" class="form-error hidden" role="alert"></p>
+</section>
+
+<!-- letter panel -->
+<section id="letterPanel" class="sheet hidden" aria-label="写信">
+  <div class="sheet-head">
+    <h2>📮 寄一封信</h2>
+    <button class="close-btn" data-close="letterPanel" type="button" aria-label="关闭">×</button>
+  </div>
+  <label class="field">
+    <span>想对他说的话 <em id="letterCharCount">0/500</em></span>
+    <textarea id="letterInput" maxlength="500" rows="5" placeholder="圣诞快乐！想对你说……"></textarea>
+  </label>
+  <div class="toggle-row">
+    <span class="toggle-label">署名</span>
+    <div class="segmented" id="letterIdentitySeg" role="radiogroup" aria-label="写信署名方式">
+      <button type="button" data-val="anonymous" class="seg active">匿名</button>
+      <button type="button" data-val="realname" class="seg">实名</button>
+    </div>
+  </div>
+  <label class="field hidden" id="letterNameField">
+    <span>你的名字</span>
+    <input id="letterNameInput" type="text" maxlength="20" placeholder="填名字，只有他能看到">
+  </label>
+  <p class="privacy-note">信只会进树主人的信箱，只有他一个人能看到内容和署名。其他人只能看到信箱里一共有几封信。</p>
+  <div class="sheet-actions">
+    <button id="letterCancelBtn" class="ghost-btn" type="button">先不写了</button>
+    <button id="letterSubmitBtn" class="primary-btn" type="button">投进信箱</button>
+  </div>
+  <p id="letterError" class="form-error hidden" role="alert"></p>
+</section>
+
+<!-- cabin door (owner password) -->
+<section id="cabinPanel" class="sheet cabin-sheet hidden" aria-label="zY的小屋">
+  <div class="sheet-head">
+    <h2>🏠 zY的小屋</h2>
+    <button class="close-btn" id="cabinCloseBtn" type="button" aria-label="关闭">×</button>
+  </div>
+  <p class="cabin-door-text">屋里壁炉烧得正暖，信都收在桌上。<br>输入六位数密码，开门进屋。</p>
+  <div class="pin-dots" id="cabinDots" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <input id="cabinPinInput" class="pin-input" type="password" inputmode="numeric"
+    pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="六位数密码"
+    placeholder="••••••">
+  <div class="sheet-actions">
+    <button id="cabinCancelBtn" class="ghost-btn" type="button">先不进去了</button>
+    <button id="cabinEnterBtn" class="primary-btn" type="button">开门进屋</button>
+  </div>
+  <p id="cabinError" class="form-error hidden" role="alert"></p>
+</section>
+
+<!-- inside the cabin: letters by the fireplace -->
+<div id="cabinInside" class="cabin-inside hidden" role="dialog" aria-label="小屋里的信">
+  <div class="cabin-room">
+    <div class="cabin-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sheet-head cabin-room-head">
+      <h2>🔥 小屋里 · 信件</h2>
+      <button class="close-btn" id="cabinLeaveBtn" type="button" aria-label="出屋">×</button>
+    </div>
+    <p id="cabinInsideSub" class="cabin-inside-sub"></p>
+    <div id="cabinLetters" class="cabin-letters"></div>
+    <button id="cabinLeaveBtn2" class="ghost-btn cabin-leave" type="button">🚪 出屋回雪地</button>
+  </div>
+</div>
+
+<!-- ornament card popup -->
+<div id="cardPopup" class="popup hidden" role="dialog" aria-label="装饰卡">
+  <div class="card">
+    <div class="card-ornament" id="cardOrnament" aria-hidden="true">🎄</div>
+    <p id="cardText" class="card-text"></p>
+    <p id="cardBadge" class="card-badge hidden"></p>
+    <p id="cardAuthor" class="card-author"></p>
+    <p id="cardMeta" class="card-meta hidden"></p>
+    <button id="cardClose" class="primary-btn" type="button">收下祝福</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+<div id="webglFallback" class="overlay hidden">
+  <div class="entry-card">
+    <h1>🎄</h1>
+    <p>你的浏览器暂时不支持 3D 显示，换个浏览器打开试试，或者更新一下微信。</p>
+  </div>
+</div>
+
+<script src="/js/entry.js?v=20261219c"></script>
+<script type="module" src="/js/app.js?v=20261219c"></script>
+</body>
+</html>
